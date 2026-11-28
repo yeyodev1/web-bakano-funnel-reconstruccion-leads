@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { planes } from '@/data/reconstruccion'
+import { planes, OFERTA } from '@/data/reconstruccion'
 
 defineEmits<{ (e: 'elegir', plan: string): void }>()
 
@@ -10,11 +10,13 @@ const ahorro = (precio: number) => (4000 - precio).toLocaleString('en-US')
 <template>
   <section id="planes" class="plan">
     <div class="plan__cab">
-      <span class="plan__eyebrow"><b>03</b> Los cupos</span>
-      <h2 class="plan__h2">Elige el tuyo. <em>Son solo 30.</em></h2>
+      <span class="plan__eyebrow"><b>03</b> Precio de Navidad</span>
+      <h2 class="plan__h2">
+        Elige la tuya. <em>Quedan {{ OFERTA.cupos }} cupos.</em>
+      </h2>
       <p class="plan__sub">
-        Estos trabajos valen entre $2,000 y $4,000. Los dejamos a precio de reconstrucción para
-        recuperar los equipos. Cuando se acaben los cupos, vuelve la tarifa normal.
+        Una tienda así normalmente vale entre $2,000 y $4,000. Solo por esta Navidad la tienes a
+        $500 y lista {{ OFERTA.fecha }}. Si lo tuyo es más grande, lo hacemos a medida.
       </p>
     </div>
 
@@ -26,7 +28,7 @@ const ahorro = (precio: number) => (4000 - precio).toLocaleString('en-US')
         :class="{ 'is-top': p.id === 'tienda' }"
       >
         <span v-if="p.id === 'tienda'" class="plan__cinta">
-          <i class="fa-solid fa-bolt"></i> Para vender en línea
+          <i class="fa-solid fa-gift"></i> Solo por Navidad
         </span>
 
         <div class="plan__head">
@@ -34,12 +36,16 @@ const ahorro = (precio: number) => (4000 - precio).toLocaleString('en-US')
           <h3>{{ p.nombre }}</h3>
         </div>
 
-        <div class="plan__precio">
+        <div v-if="p.precio" class="plan__precio">
           <s>$2,000 – $4,000</s>
           <div>
             <small>$</small><strong>{{ p.precio }}</strong>
           </div>
           <span class="plan__ahorro">Ahorras hasta ${{ ahorro(p.precio) }}</span>
+        </div>
+        <div v-else class="plan__precio">
+          <div><strong class="plan__cotiza">Por proyecto</strong></div>
+          <span class="plan__ahorro">Te lo cotizamos en una llamada</span>
         </div>
 
         <ul>
@@ -49,15 +55,18 @@ const ahorro = (precio: number) => (4000 - precio).toLocaleString('en-US')
         </ul>
 
         <button class="plan__cta" @click="$emit('elegir', p.id)">
-          Apartar este cupo <i class="fa-solid fa-arrow-right"></i>
+          {{ p.precio ? 'Separar mi cupo' : 'Agendar una llamada' }}
+          <i class="fa-solid fa-arrow-right"></i>
         </button>
       </article>
     </div>
 
     <div class="plan__nota">
-      <span><i class="fa-solid fa-hourglass-half"></i> Solo este mes y solo 30 proyectos</span>
+      <span><i class="fa-solid fa-calendar-check"></i> Tu tienda lista {{ OFERTA.fecha }}</span>
       <span><i class="fa-brands fa-whatsapp"></i> Te escribimos hoy mismo</span>
-      <span><i class="fa-solid fa-pen-ruler"></i> Diseño a medida, mobile first</span>
+      <span
+        ><i class="fa-solid fa-store"></i> {{ OFERTA.negocios }} negocios confían en Bakano</span
+      >
     </div>
   </section>
 </template>
@@ -224,6 +233,10 @@ const ahorro = (precio: number) => (4000 - precio).toLocaleString('en-US')
       font-size: 4rem;
       font-weight: 800;
       letter-spacing: -0.03em;
+
+      &.plan__cotiza {
+        font-size: 2.4rem;
+      }
       line-height: 1;
     }
   }
@@ -260,4 +273,5 @@ const ahorro = (precio: number) => (4000 - precio).toLocaleString('en-US')
     }
   }
 }
+
 </style>

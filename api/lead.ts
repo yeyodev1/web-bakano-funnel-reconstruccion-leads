@@ -33,15 +33,16 @@ const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 /** Etiquetas que GHL debe aplicar al contacto, decididas aquí y no en el navegador. */
 function etiquetas(interes: string): string[] {
   const base = ['landing-reconstruccion']
-  if (interes === 'web') return [...base, 'interes-web-400', 'lead-caliente']
-  if (interes === 'tienda') return [...base, 'interes-tienda-500', 'lead-caliente']
+  if (interes === 'web') return [...base, 'interes-web-500', 'web-a-medida', 'lead-caliente']
+  if (interes === 'tienda')
+    return [...base, 'interes-tienda-500', 'tienda-navidad', 'lead-caliente']
   return [...base, 'solo-informacion', 'nurture']
 }
 
 /** Nombre legible del interés, con el mismo ícono que usa la landing. */
 const INTERES: Record<string, string> = {
-  web: '🌐 Página Web Pro',
-  tienda: '🛒 Tienda Online + PayPhone',
+  web: '🧩 Web o sistema a medida (cotizar en llamada)',
+  tienda: '🎄 Tienda de Navidad $500 (lista antes del 24)',
   ayudar: '❤️ Solo quiere ayudar / saber el chisme',
 }
 
@@ -68,7 +69,9 @@ function nota(
     `📦 Plan: ${o(d.plan_nombre)} | 💵 USD ${o(d.valor)}`,
     `✉️ Email: ${o(d.email)}`,
     `🏪 Negocio: ${o(d.negocio)}`,
-    `💰 Confirmó inversión mínima de USD 500: ${d.inversion_confirmada === 'si' ? 'Sí' : 'No'}`,
+    d.interes === 'web'
+      ? '💰 Inversión: se cotiza en la llamada'
+      : `💰 Confirmó inversión de USD 500: ${d.inversion_confirmada === 'si' ? 'Sí' : 'No'}`,
     `📍 Origen: ${o(d.origen)}`,
     `🔗 URL: ${o(d.origen_url)}`,
     `🆔 Event ID: ${event_id}`,

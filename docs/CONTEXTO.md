@@ -49,10 +49,10 @@ ecuación — no hay forma segura de usarlo desde el cliente.
 
 | | |
 |---|---|
-| Producción | https://bakano-reconstruccion-leads.vercel.app |
-| GitHub | https://github.com/yeyodev1/bakano-reconstruccion-leads |
+| Producción | https://web.bakano.ec |
+| GitHub | https://github.com/yeyodev1/web-bakano-funnel-reconstruccion-leads |
 | Workflow GHL | https://app.gohighlevel.com/v2/location/pEFChujwCCaMWBNbZYD1/automation/workflow/ed02a46d-c5af-4211-9799-3ddeee316199 |
-| Proyecto Vercel | `proyectos-de-diego/bakano-reconstruccion-leads` (auto-deploy en push a `main`) |
+| Proyecto Vercel | `proyectos-de-diego/web-bakano-funnel-reconstruccion-leads` (auto-deploy en push a `main`) |
 
 Remote `vsl-legacy` apunta al repo viejo, por si hace falta algo de ahí.
 

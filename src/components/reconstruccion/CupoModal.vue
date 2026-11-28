@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import CupoForm from './CupoForm.vue'
-import { REEL_CHISME } from '@/data/reconstruccion'
+import { WHATSAPP } from '@/data/reconstruccion'
 
 const props = defineProps<{ abierto: boolean; plan?: string }>()
 const emit = defineEmits<{ (e: 'cerrar'): void }>()
@@ -11,6 +11,14 @@ const nombre = ref('')
 const interes = ref('')
 
 const formRef = ref<InstanceType<typeof CupoForm> | null>(null)
+
+/** Botón de WhatsApp tras enviar: el lead caliente no espera a que le escribamos. */
+const urlWhatsapp = computed(() => {
+  const que = interes.value === 'web' ? 'un proyecto a medida' : 'la tienda de Navidad de $500'
+  const txt = `Hola, soy ${nombre.value}. Acabo de separar mi cupo para ${que} en web.bakano.ec`
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`
+})
+const clicWa = () => (window as any).fbq?.('trackCustom', 'ClicWhatsApp', { embudo: 'web' })
 /** Pantalla de "espera" que sale la primera vez que intenta cerrar sin enviar. */
 const reteniendo = ref(false)
 const yaRetenido = ref(false)
@@ -75,9 +83,9 @@ onUnmounted(() => {
               <i class="fa-solid fa-hand"></i>
               <h2>Espera. Esto no se repite.</h2>
               <p>
-                Cuando se llenen los 30 cupos, esta misma web vuelve a costar
-                <strong>entre $2,000 y $4,000</strong>. A Nicole Pastry Arts otra empresa le cobró
-                <strong>$2,000</strong>. Tú la tienes desde <strong>$500</strong>.
+                Una tienda así normalmente cuesta <strong>entre $2,000 y $4,000</strong>. A Nicole
+                Pastry Arts otra empresa le cobró <strong>$2,000</strong>. Esta Navidad la tienes a
+                <strong>$500</strong> y lista antes del 24.
               </p>
               <p>
                 A Dogtown Organics le escribimos por Instagram y en menos de 24 horas ya estaba
@@ -88,10 +96,10 @@ onUnmounted(() => {
                 escribimos por WhatsApp para guardarte el cupo.
               </p>
               <button class="cm__cta" @click="reteniendo = false">
-                Volver y apartar mi cupo <i class="fa-solid fa-arrow-right"></i>
+                Volver y separar mi cupo <i class="fa-solid fa-arrow-right"></i>
               </button>
               <button class="cm__salir" @click="emit('cerrar')">
-                No, prefiero pagar $2,000 después
+                No, prefiero quedarme sin tienda esta Navidad
               </button>
             </div>
 
@@ -99,17 +107,17 @@ onUnmounted(() => {
               <i class="fa-solid fa-circle-check"></i>
               <h2>Listo, {{ nombre }}</h2>
 
-              <template v-if="interes === 'ayudar'">
-                <p>Gracias por el interés. El chisme completo está en el reel.</p>
-                <a class="cm__cta" :href="REEL_CHISME" target="_blank" rel="noopener">
-                  <i class="fa-brands fa-instagram"></i> Verlo y darnos like
-                </a>
-              </template>
-
-              <template v-else>
-                <p>Tu cupo quedó apartado. Te escribimos por WhatsApp hoy mismo.</p>
-                <p class="cm__nota">Gracias por ayudarnos a reconstruir.</p>
-              </template>
+              <p>
+                {{
+                  interes === 'web'
+                    ? 'Te escribimos por WhatsApp hoy para agendar la llamada.'
+                    : 'Tu cupo quedó separado. Te escribimos por WhatsApp hoy mismo.'
+                }}
+              </p>
+              <a class="cm__cta" :href="urlWhatsapp" target="_blank" rel="noopener" @click="clicWa">
+                <i class="fa-brands fa-whatsapp"></i> Adelantarme por WhatsApp
+              </a>
+              <p class="cm__nota">Así te atendemos primero.</p>
             </div>
           </div>
         </div>

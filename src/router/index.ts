@@ -33,13 +33,13 @@ const router = createRouter({
       name: 'reconstruccion',
       component: ReconstruccionView,
       meta: {
-        title: 'Nos robaron | Bakano \u2014 Web $500 \u00b7 Tienda con PayPhone $600',
+        title: 'Tienda en línea a $500 lista antes del 24 | Bakano',
         description:
-          'Entraron a nuestra oficina y se llevaron los equipos. Para reconstruir abrimos 30 cupos: trabajos que valen de $2,000 a $4,000 a $500 la web y $600 la tienda con pasarela PayPhone.',
+          'Solo por Navidad: tu tienda en línea a $500 con menú o catálogo, pagos PayPhone y delivery, lista antes del 24 de diciembre. Nada de plantillas. +150 negocios confían en Bakano.',
         canonical: 'https://web.bakano.ec/',
-        ogTitle: 'Nos robaron. Y en vez de cerrar, te hacemos tu p\u00e1gina web.',
+        ogTitle: 'Tu tienda en línea a $500, lista antes del 24',
         ogDescription:
-          '30 cupos: web $500 y tienda con PayPhone $600. Trabajos que normalmente valen entre $2,000 y $4,000.',
+          'Solo por Navidad. Pagos en línea, delivery y nada de plantillas. Quedan pocos cupos.',
         ogUrl: 'https://web.bakano.ec/',
       } satisfies RouteMeta,
     },

@@ -5,8 +5,8 @@ defineEmits<{ (e: 'elegir', plan: string): void }>()
 const pasos = [
   {
     icono: 'fa-solid fa-hand-pointer',
-    titulo: 'Apartas tu cupo',
-    texto: 'Llenas el formulario en menos de un minuto y eliges web o tienda.',
+    titulo: 'Separas tu cupo',
+    texto: 'Dejas tus datos en menos de un minuto: tienda de Navidad o proyecto a medida.',
   },
   {
     icono: 'fa-brands fa-whatsapp',
@@ -15,9 +15,9 @@ const pasos = [
   },
   {
     icono: 'fa-solid fa-rocket',
-    titulo: 'Lanzamos tu web',
+    titulo: 'Vendes antes del 24',
     texto:
-      'La diseñamos a medida, la conectamos a PayPhone si es tienda y la dejamos lista para que te encuentren en Google y ChatGPT.',
+      'La hacemos desde cero, con pagos PayPhone y delivery, y la dejamos lista para que te encuentren en Google y ChatGPT.',
   },
 ]
 </script>

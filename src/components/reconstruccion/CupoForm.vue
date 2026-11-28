@@ -26,7 +26,8 @@ const error = ref('')
 /** Se activa al primer intento de enviar: desde ahí se marca lo que falta. */
 const intentado = ref(false)
 
-const soloChisme = computed(() => form.value.interes === 'ayudar')
+/** El proyecto a medida se cotiza en la llamada: no tiene inversión mínima que confirmar. */
+const esMedida = computed(() => form.value.interes === 'web')
 
 // Suficiente para atajar typos evidentes; la validación real la hace GHL al deduplicar.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -40,11 +41,11 @@ const partes = computed(() => {
 const faltaNombre = computed(() => form.value.nombreCompleto.trim().length < 2)
 const faltaTelefono = computed(() => form.value.telefono === '')
 const faltaEmail = computed(() => !EMAIL_RE.test(form.value.email.trim()))
-const faltaInversion = computed(() => !soloChisme.value && !form.value.inversion)
+const faltaInversion = computed(() => !esMedida.value && !form.value.inversion)
 
 /** Lo primero que falta, en el orden del formulario. Vacío si está todo. */
 const faltante = computed(() => {
-  if (!form.value.interes) return 'Elige si quieres web o tienda'
+  if (!form.value.interes) return 'Elige tienda de Navidad o proyecto a medida'
   if (faltaNombre.value) return 'Escribe tu nombre'
   if (faltaTelefono.value) return 'Escribe un WhatsApp válido'
   if (faltaEmail.value) return 'Escribe un correo válido'
@@ -52,12 +53,12 @@ const faltante = computed(() => {
   return ''
 })
 
-const precio = (id: string) => `$${planes.find((p) => p.id === id)?.precio ?? ''}`
-
-const opciones = [
-  { id: 'web', icono: 'fa-globe', texto: 'Página web', precio: precio('web') },
-  { id: 'tienda', icono: 'fa-cart-shopping', texto: 'Tienda online', precio: precio('tienda') },
-]
+const opciones = planes.map((p) => ({
+  id: p.id,
+  icono: p.icono,
+  texto: p.id === 'tienda' ? 'Tienda de Navidad' : 'Proyecto a medida',
+  precio: p.precio ? `$${p.precio}` : 'Cotizar',
+}))
 
 const datos = () => ({
   nombre: partes.value.nombre,
@@ -69,7 +70,7 @@ const datos = () => ({
   plan_nombre: etiquetaPlan(form.value.interes),
   valor: valorPlan(form.value.interes),
   inversion_confirmada: form.value.inversion ? 'si' : 'no',
-  origen: 'landing-reconstruccion',
+  origen: 'landing-web',
   ...getStoredFbParams(),
 })
 
@@ -132,8 +133,8 @@ async function enviar() {
     enviado.value = true
     ;(window as any).fbq?.(
       'track',
-      soloChisme.value ? 'Contact' : 'Lead',
-      {},
+      'Lead',
+      { content_name: etiquetaPlan(plan), value: Number(valorPlan(plan)), currency: 'USD' },
       { eventID: event_id },
     )
     emit('enviado', partes.value.nombre, plan)
@@ -146,22 +147,21 @@ async function enviar() {
 </script>
 
 <template>
-  <div class="cf">
+  <form class="cf" novalidate @submit.prevent="enviar">
     <div class="cf__enc">
-      <h2>Aparta tu cupo</h2>
+      <h2>Separa tu cupo</h2>
       <p class="cf__sub">Toma menos de un minuto. Te escribimos por WhatsApp hoy mismo.</p>
     </div>
 
     <p class="cf__paso"><b>1</b> ¿Qué necesitas?</p>
     <div class="cf__opciones" :class="{ 'is-falta': intentado && !form.interes }">
       <label v-for="o in opciones" :key="o.id" :class="{ 'is-on': form.interes === o.id }">
-        <input v-model="form.interes" type="radio" :value="o.id" />
+        <input v-model="form.interes" type="radio" name="interes" :value="o.id" />
         <i class="fa-solid" :class="o.icono"></i>
         <span>{{ o.texto }}</span>
         <strong>{{ o.precio }}</strong>
       </label>
     </div>
-
 
     <p class="cf__paso"><b>2</b> ¿A dónde te escribimos?</p>
 
@@ -170,7 +170,9 @@ async function enviar() {
       <input
         v-model="form.nombreCompleto"
         type="text"
+        name="name"
         autocomplete="name"
+        enterkeyhint="next"
         placeholder="María Pérez"
       />
     </label>
@@ -182,6 +184,8 @@ async function enviar() {
       <input
         v-model="form.email"
         type="email"
+        name="email"
+        enterkeyhint="done"
         inputmode="email"
         autocomplete="email"
         autocapitalize="off"
@@ -192,15 +196,15 @@ async function enviar() {
 
     <Transition name="despliegue">
       <label
-        v-if="form.interes && !soloChisme"
+        v-if="form.interes && !esMedida"
         class="cf__inversion"
         :class="{ 'is-on': form.inversion, 'is-falta': intentado && faltaInversion }"
       >
-        <input v-model="form.inversion" type="checkbox" />
+        <input v-model="form.inversion" type="checkbox" name="inversion" />
         <i class="fa-solid" :class="form.inversion ? 'fa-square-check' : 'fa-square'"></i>
         <span>
-          Tengo <strong>al menos ${{ INVERSION_MINIMA }}</strong> para invertir y quiero arrancar
-          este mes.
+          Tengo <strong>${{ INVERSION_MINIMA }}</strong> para invertir y quiero mi tienda lista
+          antes del 24.
         </span>
       </label>
     </Transition>
@@ -212,9 +216,9 @@ async function enviar() {
         </p>
       </Transition>
 
-      <button class="cf__cta" :disabled="enviando" @click="enviar">
+      <button type="submit" class="cf__cta" :disabled="enviando">
         <i v-if="enviando" class="fa-solid fa-spinner fa-spin"></i>
-        {{ enviando ? 'Enviando…' : 'Reservar mi cupo' }}
+        {{ enviando ? 'Enviando…' : esMedida ? 'Quiero mi llamada' : 'Separar mi cupo' }}
         <i v-if="!enviando" class="fa-solid fa-arrow-right"></i>
       </button>
 
@@ -222,10 +226,7 @@ async function enviar() {
     </div>
 
     <p class="cf__legal">Al escribir tus datos aceptas que te contactemos. Nada de spam.</p>
-    <button class="cf__ayudar" :class="{ 'is-on': soloChisme }" @click="form.interes = 'ayudar'">
-      <i v-if="soloChisme" class="fa-solid fa-check"></i> Solo quiero ayudar o saber el chisme
-    </button>
-  </div>
+  </form>
 </template>
 
 <style scoped lang="scss">
@@ -425,24 +426,6 @@ $ROJO: #ff8095;
     color: rgba($BAKANO-LIGHT, 0.42);
     font-size: 0.76rem;
     text-align: center;
-  }
-
-  &__ayudar {
-    display: block;
-    margin: 0.3rem auto max(1rem, env(safe-area-inset-bottom));
-    padding: 0.3rem;
-    border: 0;
-    background: none;
-    color: rgba($BAKANO-LIGHT, 0.45);
-    font-family: inherit;
-    font-size: 0.78rem;
-    text-decoration: underline;
-    cursor: pointer;
-
-    &.is-on {
-      color: $BAKANO-PINK;
-      text-decoration: none;
-    }
   }
 }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import HistoriaSection from '@/components/reconstruccion/HistoriaSection.vue'
+import DolorSection from '@/components/reconstruccion/DolorSection.vue'
 import PlanesSection from '@/components/reconstruccion/PlanesSection.vue'
 import PasosSection from '@/components/reconstruccion/PasosSection.vue'
 import TrabajosSection from '@/components/reconstruccion/TrabajosSection.vue'
@@ -9,7 +9,7 @@ import CupoModal from '@/components/reconstruccion/CupoModal.vue'
 import SalidaModal from '@/components/reconstruccion/SalidaModal.vue'
 import ScrollCue from '@/components/reconstruccion/ScrollCue.vue'
 import { captureFbParams } from '@/utils/fbclid'
-import { REEL_CHISME, planes } from '@/data/reconstruccion'
+import { planes, OFERTA, WHATSAPP } from '@/data/reconstruccion'
 import logo from '@/assets/logos/bakano-light.png'
 
 const modalAbierto = ref(false)
@@ -24,19 +24,21 @@ function abrir(plan = '') {
 const barra = ref(false)
 const alScroll = () => (barra.value = window.scrollY > window.innerHeight * 0.8)
 
-const scrollA = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+/** Lo que se ahorra la tienda de Navidad frente al precio normal más alto ($4,000). */
+const ahorro = (4000 - 500).toLocaleString('en-US')
 
-/** Lo máximo que se ahorra frente al precio normal más alto ($4,000). */
-const ahorro = (4000 - Math.min(...planes.map((p) => p.precio))).toLocaleString('en-US')
+const urlWhatsapp = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+  'Hola, vi el anuncio y quiero mi tienda de Navidad de $500',
+)}`
 
 const confianza = [
   {
     icono: 'fa-solid fa-magnifying-glass-chart',
     texto: 'SEO + GEO: te encuentran en Google y ChatGPT',
   },
-  { icono: 'fa-solid fa-credit-card', texto: 'Cobros en línea con PayPhone' },
+  { icono: 'fa-solid fa-credit-card', texto: 'Pagos en línea con PayPhone y delivery' },
   { icono: 'fa-brands fa-whatsapp', texto: 'Te escribimos por WhatsApp hoy' },
-  { icono: 'fa-solid fa-chart-line', texto: 'Pauta manejada para más de 100 clientes' },
+  { icono: 'fa-solid fa-store', texto: `${OFERTA.negocios} negocios confían en Bakano` },
 ]
 
 onMounted(() => {
@@ -58,46 +60,54 @@ onBeforeUnmount(() => {
       <div class="rc__hero-in">
         <div class="rc__hero-txt">
           <img :src="logo" alt="Bakano" class="rc__logo" />
-          <span class="rc__badge">Solo 30 cupos · este mes</span>
+          <span class="rc__badge"
+            ><i class="fa-solid fa-gift"></i> Solo por Navidad · Quedan
+            {{ OFERTA.cupos }} cupos</span
+          >
           <h1 class="rc__title">
-            Nos robaron.<br />
-            Y en vez de cerrar,
-            <em>te hacemos tu página web.</em>
+            Tu tienda en línea a $500,
+            <em>lista antes del 24.</em>
           </h1>
           <p class="rc__lead">
-            Confiamos en la persona equivocada y perdimos todos los equipos de la agencia. Para
-            ponernos de pie hacemos lo que mejor sabemos: <strong>trabajar</strong>. Abrimos 30
-            cupos con webs que normalmente cuestan <strong>$2,000 a $4,000</strong>.
+            Esta Navidad todos compran desde el celular. Si tu cliente te busca y no apareces, o no
+            le contestas a tiempo, le compra a tu competencia. Te hacemos una web que
+            <strong>vende sola</strong>: menú o catálogo, pagos en línea y delivery. Nada de
+            plantillas.
           </p>
 
           <div class="rc__acciones">
-            <button class="rc__cta" @click="abrir()">
-              Apartar mi cupo ahora <i class="fa-solid fa-arrow-right"></i>
+            <button class="rc__cta" @click="abrir('tienda')">
+              Separar mi cupo <i class="fa-solid fa-arrow-right"></i>
             </button>
-            <button class="rc__sec" @click="scrollA('casos')">
-              Ver quiénes ya están vendiendo <i class="fa-solid fa-arrow-down"></i>
-            </button>
+            <a class="rc__sec" :href="urlWhatsapp" target="_blank" rel="noopener">
+              <i class="fa-brands fa-whatsapp"></i> Prefiero escribir por WhatsApp
+            </a>
           </div>
         </div>
 
-        <aside class="rc__ticket" aria-label="Precios de reconstrucción">
+        <aside class="rc__ticket" aria-label="Precios de Navidad">
           <div class="rc__ticket-top">
-            <span>Precio de reconstrucción</span>
-            <span class="rc__ticket-cupos"><i class="fa-solid fa-fire"></i> 30 cupos</span>
+            <span>Precio de Navidad</span>
+            <span class="rc__ticket-cupos"
+              ><i class="fa-solid fa-fire"></i> Quedan {{ OFERTA.cupos }}</span
+            >
           </div>
 
           <button v-for="p in planes" :key="p.id" class="rc__fila" @click="abrir(p.id)">
             <i class="fa-solid" :class="p.icono"></i>
             <span class="rc__fila-nombre">
               {{ p.nombre }}
-              <s>$2,000 – $4,000</s>
+              <s v-if="p.precio">$2,000 – $4,000</s>
+              <s v-else class="is-texto">Se cotiza en una llamada</s>
             </span>
-            <strong>${{ p.precio }}</strong>
+            <strong :class="{ 'is-cotiza': !p.precio }">
+              {{ p.precio ? `$${p.precio}` : 'Cotizar' }}
+            </strong>
           </button>
 
           <div class="rc__ticket-pie">
             <span><i class="fa-solid fa-piggy-bank"></i> Ahorras hasta ${{ ahorro }}</span>
-            <span>Cuando se llenen, vuelve el precio normal</span>
+            <span><i class="fa-solid fa-calendar-check"></i> Lista {{ OFERTA.fecha }}</span>
           </div>
         </aside>
       </div>
@@ -109,10 +119,10 @@ onBeforeUnmount(() => {
         </li>
       </ul>
 
-      <ScrollCue destino="historia" etiqueta="Lo que nos pasó" />
+      <ScrollCue destino="dolor" etiqueta="¿Te pasa esto?" />
     </section>
 
-    <HistoriaSection />
+    <DolorSection />
     <CasosSection @elegir="abrir" />
     <PlanesSection @elegir="abrir" />
     <PasosSection @elegir="abrir" />
@@ -121,25 +131,24 @@ onBeforeUnmount(() => {
     <section id="contacto" class="rc__contacto">
       <div class="rc__final">
         <span class="rc__final-badge"
-          ><i class="fa-solid fa-hourglass-half"></i> Últimos cupos del mes</span
+          ><i class="fa-solid fa-hourglass-half"></i> Quedan {{ OFERTA.cupos }} cupos</span
         >
-        <h2>Dogtown y Nicole ya se arriesgaron. ¿Y tú?</h2>
+        <h2>Que esta Navidad tus clientes te compren a ti</h2>
         <p>
-          Web desde <strong>$500</strong> y tienda con PayPhone a <strong>$600</strong>. Cuando se
-          llenen los 30 cupos vuelve la tarifa de $2,000 a $4,000.
+          Tienda en línea con PayPhone y delivery a <strong>$500</strong>, lista antes del 24.
+          Normalmente cuesta entre $2,000 y $4,000.
         </p>
         <ul>
           <li><i class="fa-solid fa-check"></i> Dejas tus datos en menos de un minuto</li>
           <li><i class="fa-solid fa-check"></i> Te escribimos por WhatsApp hoy mismo</li>
-          <li><i class="fa-solid fa-check"></i> Arrancamos tu web este mes</li>
+          <li><i class="fa-solid fa-check"></i> Tu tienda vendiendo antes del 24</li>
         </ul>
         <button class="rc__cta rc__cta--grande" @click="abrir()">
-          Quiero mi cupo ahora <i class="fa-solid fa-arrow-right"></i>
+          Separar mi cupo <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
-      <a class="rc__chisme" :href="REEL_CHISME" target="_blank" rel="noopener">
-        ¿Solo viniste por el chisme? Míralo y déjanos un like
-        <i class="fa-brands fa-instagram"></i>
+      <a class="rc__chisme" :href="urlWhatsapp" target="_blank" rel="noopener">
+        ¿Tienes dudas? Escríbenos por WhatsApp <i class="fa-brands fa-whatsapp"></i>
       </a>
     </section>
 
@@ -153,12 +162,12 @@ onBeforeUnmount(() => {
     </footer>
 
     <div v-if="barra && !modalAbierto" class="rc__barra">
-      <span>Web <strong>$500</strong> · Tienda <strong>$600</strong></span>
-      <button @click="abrir()">Apartar cupo <i class="fa-solid fa-arrow-right"></i></button>
+      <span>Tienda de Navidad <strong>$500</strong></span>
+      <button @click="abrir('tienda')">Separar cupo <i class="fa-solid fa-arrow-right"></i></button>
     </div>
 
     <CupoModal :abierto="modalAbierto" :plan="planElegido" @cerrar="modalAbierto = false" />
-    <SalidaModal :bloqueado="modalAbierto" @apartar="abrir()" />
+    <SalidaModal :bloqueado="modalAbierto" @apartar="abrir('tienda')" />
   </main>
 </template>
 
@@ -293,6 +302,7 @@ onBeforeUnmount(() => {
 
   &__sec {
     display: inline-flex;
+    text-decoration: none;
     align-items: center;
     justify-content: center;
     gap: 0.7rem;
@@ -385,6 +395,11 @@ onBeforeUnmount(() => {
       font-size: 2rem;
       font-weight: 800;
       line-height: 1;
+
+      &.is-cotiza {
+        font-size: 1.05rem;
+        color: $BAKANO-PINK;
+      }
     }
   }
 
@@ -399,6 +414,10 @@ onBeforeUnmount(() => {
       color: rgba($BAKANO-LIGHT, 0.4);
       font-size: 0.8rem;
       font-weight: 400;
+
+      &.is-texto {
+        text-decoration: none;
+      }
     }
   }
 

@@ -8,26 +8,29 @@ import boloncity from '@/assets/portfolio/boloncity.png'
 import dogtown from '@/assets/portfolio/dogtown.png'
 import nicole from '@/assets/portfolio/nicole.png'
 
-export type PlanId = 'web' | 'tienda' | 'ayudar'
+/** `web` es el proyecto a medida (anuncio "Web a medida"): se cotiza en la llamada. */
+export type PlanId = 'tienda' | 'web'
 
 export interface Plan {
-  id: Exclude<PlanId, 'ayudar'>
+  id: PlanId
   icono: string
   nombre: string
-  precio: number
+  /** null = se cotiza en la llamada. */
+  precio: number | null
   incluye: string[]
 }
 
-/** Reel al que mandamos a quien solo viene por la historia. */
-export const REEL_CHISME = 'https://www.instagram.com/reel/DcwigJrTN8t/'
+/** Lo que dicen los anuncios de diciembre 2026 (contenido/anuncios-diciembre). No inflarlo. */
+/** WhatsApp de ventas de Bakano (el mismo del header y footer del sitio). */
+export const WHATSAPP = '593984934039'
 
-export const reels = [
-  { code: 'DcwigJrTN8t', pie: 'Llegamos a la oficina y esto encontramos' },
-  { code: 'DcwjngQtS3d', pie: 'La historia completa de cómo casi cerramos' },
-  { code: 'DczGaijPjfq', pie: 'Por qué abrimos los 30 cupos' },
-]
+export const OFERTA = {
+  cupos: 10,
+  fecha: 'antes del 24 de diciembre',
+  negocios: '+150',
+}
 
-/** Inversión mínima que el lead confirma al enviar: el precio de entrada, la Página Web Pro. */
+/** Inversión mínima que el lead de tienda confirma al enviar: el precio de Navidad. */
 export const INVERSION_MINIMA = 500
 
 /**
@@ -115,64 +118,66 @@ export const trabajos = [
 
 export const planes: Plan[] = [
   {
-    id: 'web',
-    icono: 'fa-globe',
-    nombre: 'Página Web Pro',
+    id: 'tienda',
+    icono: 'fa-cart-shopping',
+    nombre: 'Tienda en línea de Navidad',
     precio: 500,
     incluye: [
-      'Diseño a medida, mobile first',
-      'SEO para Google',
-      'GEO: posicionamiento en ChatGPT, Gemini y otros LLM',
-      'Formulario de contacto y WhatsApp',
+      'Menú o catálogo que tú mismo actualizas',
+      'Pagos en línea con PayPhone',
+      'Pedidos y delivery',
+      'Rápida en el celular: compra en un solo clic',
+      'Lista para Google y ChatGPT (SEO + GEO)',
+      'Lista antes del 24 de diciembre',
     ],
   },
   {
-    id: 'tienda',
-    icono: 'fa-cart-shopping',
-    nombre: 'Tienda Online Completa',
-    precio: 600,
+    id: 'web',
+    icono: 'fa-code',
+    nombre: 'Web o sistema a medida',
+    precio: null,
     incluye: [
-      'Todo lo de la Página Web Pro',
-      'Catálogo de productos administrable',
-      'Pasarela de pagos PayPhone integrada',
-      'Gestión de pedidos',
+      'Hecha desde cero, nada de plantillas',
+      'Pagos en línea y delivery por kilometraje',
+      'Contratos digitales',
+      'Aplicaciones internas conectadas al SRI',
     ],
   },
 ]
 
-/** Narrativa sacada del audio de los reels — ver docs/transcripciones-reels.md */
-export const historia = [
+/** Lo que pierde un negocio sin una web que venda. Sale del audio de los anuncios. */
+export const dolores = [
   {
-    icono: 'fa-rocket',
-    fecha: 'Hace dos años',
-    titulo: 'Fundamos Bakano',
+    icono: 'fa-comment-slash',
+    fecha: 'Pedidos perdidos',
+    titulo: 'No contestaste a tiempo',
     texto:
-      'Una agencia de performance marketing. Los clientes estaban satisfechos, los procesos operaban con normalidad y habíamos logrado juntar un equipo de confianza.',
+      'En diciembre el WhatsApp no para. Cada mensaje que respondes tarde es un pedido que se va a otro lado.',
   },
   {
-    icono: 'fa-user-slash',
-    fecha: 'O eso creíamos',
-    titulo: 'Alguien del equipo usó esa confianza',
+    icono: 'fa-magnifying-glass',
+    fecha: 'Clientes perdidos',
+    titulo: 'Te buscan y no apareces',
     texto:
-      'Un colaborador consiguió la llave de la oficina y metió de noche a personas que no conocíamos. Engañó al más joven del grupo: nuestro programador estrella.',
+      'Si tu cliente te busca en Google y no apareces, le compra a tu competencia. Esta Navidad todos compran desde el celular.',
   },
   {
-    icono: 'fa-house-crack',
-    fecha: 'A la mañana siguiente',
-    titulo: 'La oficina estaba vacía',
+    icono: 'fa-clone',
+    fecha: 'Ventas perdidas',
+    titulo: 'Una plantilla no vende',
     texto:
-      'Laptops, iPads, luces, micrófonos, equipos. Meses de trabajo. Todo lo que habíamos comprado para hacer crecer este negocio, se fue.',
+      'Carga lento, se ve igual a mil páginas más y se rompe cada vez que actualizas algo. Tu negocio no es igual a ningún otro.',
   },
   {
-    icono: 'fa-fire-flame-curved',
-    fecha: 'Hoy',
-    titulo: 'No nos medimos por cómo caemos',
+    icono: 'fa-bolt',
+    fecha: 'La solución',
+    titulo: 'Una web que vende sola',
     texto:
-      'Perdimos los equipos, pero no el talento ni las ganas. Nos toca volver a levantar esta agencia — y lo vamos a hacer trabajando.',
+      'Menú o catálogo, pagos en línea y delivery. El cliente entra, elige, paga y listo, aunque tú estés ocupado atendiendo.',
   },
 ]
 
 export const etiquetaPlan = (p: string) =>
-  p === 'web' ? 'Pagina Web Pro' : p === 'tienda' ? 'Tienda Online + PayPhone' : 'Solo informacion'
+  p === 'tienda' ? 'Tienda en linea Navidad' : p === 'web' ? 'Web a medida (cotizar)' : 'Sin elegir'
 
-export const valorPlan = (p: string) => (p === 'web' ? '500' : p === 'tienda' ? '600' : '0')
+export const valorPlan = (p: string) => (p === 'tienda' ? '500' : '0')

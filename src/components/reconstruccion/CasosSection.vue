@@ -7,7 +7,7 @@ defineEmits<{ (e: 'elegir', plan: string): void }>()
 <template>
   <section id="casos" class="caso">
     <div class="caso__cab">
-      <span class="caso__eyebrow"><b>02</b> Ellos ya se arriesgaron</span>
+      <span class="caso__eyebrow"><b>02</b> Ellos ya venden en línea</span>
       <h2 class="caso__h2">Mientras tú lo piensas, <em>ellos ya están vendiendo</em></h2>
       <p class="caso__sub">
         Negocios de Guayaquil que confiaron en nosotros. Míralos contarlo y entra a sus tiendas:
@@ -69,13 +69,11 @@ defineEmits<{ (e: 'elegir', plan: string): void }>()
         </div>
         <i class="fa-solid fa-arrow-right"></i>
         <div class="is-bk">
-          <span>Bakano, este mes</span>
-          <strong>$500 – $600</strong>
+          <span>Bakano, esta Navidad</span>
+          <strong>$500</strong>
         </div>
       </div>
-      <p>
-        Una tienda mejor por una fracción del precio. La diferencia es que tú llegaste a tiempo.
-      </p>
+      <p>Una tienda mejor por una fracción del precio, y lista antes del 24.</p>
       <button class="caso__cta" @click="$emit('elegir', 'tienda')">
         Quiero una tienda como estas <i class="fa-solid fa-arrow-right"></i>
       </button>

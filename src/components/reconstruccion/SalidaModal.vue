@@ -101,10 +101,10 @@ onBeforeUnmount(() => {
           <span class="sm__badge"
             ><i class="fa-solid fa-triangle-exclamation"></i> No te vayas así</span
           >
-          <h2 id="sm-titulo">Te vas a ir sin tu página web de $500</h2>
+          <h2 id="sm-titulo">Te vas a ir sin tu tienda de Navidad</h2>
           <p>
-            La misma web que normalmente cuesta <strong>entre $2,000 y $4,000</strong>. Solo 30
-            cupos, solo este mes. Cuando se llenen, se acabó.
+            Una tienda que normalmente cuesta <strong>entre $2,000 y $4,000</strong>, a
+            <strong>$500</strong> y lista antes del 24. Quedan pocos cupos.
           </p>
 
           <ul class="sm__prueba">
@@ -125,9 +125,11 @@ onBeforeUnmount(() => {
           </ul>
 
           <button class="sm__cta" @click="apartar">
-            Sí, quiero apartar mi cupo <i class="fa-solid fa-arrow-right"></i>
+            Sí, quiero separar mi cupo <i class="fa-solid fa-arrow-right"></i>
           </button>
-          <button class="sm__no" @click="cerrar">No, prefiero seguir sin vender en línea</button>
+          <button class="sm__no" @click="cerrar">
+            No, prefiero perder los pedidos de diciembre
+          </button>
         </div>
       </div>
     </Transition>

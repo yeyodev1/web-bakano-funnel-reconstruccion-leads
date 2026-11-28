@@ -1,4 +1,6 @@
-# bakano-webpage
+# web-bakano-funnel-reconstruccion-leads
+
+Funnel de reconstrucción de leads / venta de páginas web. Producción: https://web.bakano.ec (Vercel).
 
 This template should help get you started developing with Vue 3 in Vite.
 

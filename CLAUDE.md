@@ -18,23 +18,31 @@ No hay test runner, ESLint ni CI en este repo. `pnpm type-check` es la única co
 
 Landing de captación de leads de **Bakano** (agencia de performance marketing, Guayaquil).
 
-**Contexto vigente:** a Bakano le robaron los equipos de la oficina (sep 2026). La landing raíz (`/`) es la campaña de reconstrucción: vende páginas web a precio rebajado y capta leads. **No hay VSL en el flujo principal** — el funnel VSL viejo sigue en el repo pero movido a `/registro-vsl-tr`.
+**Contexto vigente (desde el 2026-11-28): campaña de Navidad.** La landing raíz (`/`) vende
+la **tienda en línea a $500, lista antes del 24 de diciembre**, y un **proyecto a medida** que
+se cotiza en una llamada. Ya no cuenta la historia del robo (campaña de sep 2026, retirada): no
+volver a ponerla. **No hay VSL en el flujo principal** — el funnel VSL viejo sigue en el repo
+pero movido a `/registro-vsl-tr`.
 
-Los datos de la campaña vienen de los reels de @bakano.ec y no deben inventarse ni inflarse:
+Los datos salen de los anuncios de diciembre
+(`~/projects/work/bakano/contenido/anuncios-diciembre`, transcritos el 2026-11-28) y viven en
+`OFERTA` y `planes` de `src/data/reconstruccion.ts`. No inventarlos ni inflarlos:
 
-| Dato | Valor |
-|---|---|
-| Cupos | 30, solo este mes |
-| Página Web Pro | $500 (era $400 en los reels; subió el 12 oct 2026) — SEO para Google + **GEO** (ChatGPT, Gemini y otros LLM) |
-| Tienda Online Completa | $600 (era $500) — pasarela **PayPhone** integrada |
-| Precio normal | "$2,000 a $4,000" |
+| Dato | Valor | Fuente |
+|---|---|---|
+| Tienda en línea | $500 "solo por Navidad", lista antes del 24 | Anuncios 1 y 2 |
+| Incluye | menú o catálogo, pagos en línea (PayPhone), delivery, compra en un clic | Anuncios 1 y 2 |
+| Cupos | "Quedan 10 cupos" (texto en pantalla del anuncio 2) | Anuncio 2 |
+| Prueba social | "+150 negocios confían en Bakano" | Anuncio 2 |
+| A medida | sin plantillas; pagos y delivery por kilometraje, contratos digitales, apps conectadas al SRI → "agenda una llamada" | Anuncio 5 |
+| Precio normal | "$2,000 a $4,000" | reels de sep 2026 |
 
-La transcripción real de los tres reels está en `docs/transcripciones-reels.md`; el porqué de cada
-decisión de copy, en `docs/CONTEXTO.md`. **Léelos antes de tocar el mensaje.**
+**Ids de `interes`:** `tienda` (Navidad, $500) y `web` (proyecto a medida). Se dejó `web` para
+el proyecto a medida a propósito: así cae en la rama del workflow de GHL que ya abre
+oportunidad, y no se pierde como contacto sin etiquetas.
 
-No nombres ni insinúes quién cometió el robo, y no traslades a la landing el detalle morboso del
-reel 2 (trabajadoras sexuales, escopolamina): identifica a un excolaborador real y es exposición
-legal. La copy se queda en la traición, no en el shock.
+Los nombres de archivo (`ReconstruccionView`, `reconstruccion.ts`, `reconstruccion_lead`) se
+quedan como están: los usa el workflow de GHL y renombrarlos no le da nada al usuario.
 
 ## Arquitectura
 
@@ -42,7 +50,7 @@ Vue 3 + Vite 7 + TS, SCSS, `vue-router`. Sin Pinia en la landing nueva (el funne
 
 **Rutas** (`src/router/index.ts`) — dos flujos independientes conviviendo:
 
-- `/` → `ReconstruccionView.vue` — **la landing activa**. Página única: hero → historia → planes → portafolio → formulario. Sin guards, sin pasos.
+- `/` → `ReconstruccionView.vue` — **la landing activa**. Página única: hero → dolores → casos → planes → pasos → portafolio → cierre. Sin guards, sin pasos.
 - `/registro-vsl-tr` → funnel VSL legado: `FunnelView` → `/ver-video` → `/agendar` → `/cita-confirmada`, con `/sin-espacio` como rama de descalificación y `/calificar` como página suelta.
 - `/politicas-privacidad`, `/aviso-legal` — legales.
 
@@ -77,7 +85,7 @@ Variables requeridas — plantilla en `.env.example`:
 
 ### Despliegue
 
-Vercel, proyecto `bakano-reconstruccion-leads`, conectado a GitHub: **cada push a `main`
+Vercel, proyecto `web-bakano-funnel-reconstruccion-leads`, conectado a GitHub: **cada push a `main`
 redespliega**. `vercel.json` tiene el rewrite de SPA — sin él, entrar directo a una ruta interna
 da 404.
 
@@ -87,7 +95,7 @@ da 404.
 **sí lanza** para que el usuario vea el error; las etapas de simple visita se tragan los fallos,
 porque el tracking nunca debe romper la UX.
 
-`ReconstruccionView` emite dos etapas: `reconstruccion_view` al montar y `reconstruccion_lead` al enviar el formulario.
+`CupoForm` emite `reconstruccion_lead` al enviar y `reconstruccion_parcial` si deja WhatsApp o correo y cierra sin enviar. Las visitas ya no se mandan (el webhook de GHL cobra por ejecución).
 
 ### Atribución de Meta
 
