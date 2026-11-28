@@ -9,7 +9,7 @@ Landing → /api/lead (Vercel, serverless) → Webhook GHL → Workflow → Cont
                     └→ Meta Conversions API (dedup por event_id)
 ```
 
-Prueba final: un POST a `https://bakano-reconstruccion-leads.vercel.app/api/lead` devolvió
+Prueba final: un POST a `https://web.bakano.ec/api/lead` devolvió
 `{"ok":true,"capi":true,...}` y el contacto **PRUEBA FINAL BORRAR** apareció en GHL con su teléfono.
 
 ## Lo que está montado en GHL (configurado 2026-09-06 vía extensión de Claude en Chrome)
@@ -66,8 +66,8 @@ Notas de diseño:
 
 > **Costo:** el trigger *Webhook entrante* es **premium en GHL y cobra por ejecución**. El filtro
 > por `etapa` evita el contacto basura pero **no** el cargo: la vista ya entró al webhook. Si el
-> tráfico sube, considerar no mandar `reconstruccion_view` al webhook (hoy `api/lead.ts` sí lo
-> reenvía).
+> Desde el 2026-11-28 `api/lead.ts` ya **no** reenvía las vistas al webhook y la landing
+> tampoco las manda.
 
 > El funnel VSL viejo usa **otro** webhook (`b26ee589…`) y quedó intacto.
 
