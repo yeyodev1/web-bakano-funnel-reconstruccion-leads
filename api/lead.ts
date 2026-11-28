@@ -207,11 +207,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(ok ? 200 : 502).json({ ok, etapa, tags })
   }
 
-  // Las visitas sólo se registran: no son contactos ni eventos de conversión.
-  if (etapa !== 'reconstruccion_lead') {
-    await enviarAGhl({ etapa, event_id, ...datos })
-    return res.status(200).json({ ok: true, etapa })
-  }
+  // Las visitas NO van a GHL: el trigger de webhook es premium y cobra por ejecución, y el
+  // workflow las descartaba igual. El PageView ya lo cuenta el Pixel.
+  if (etapa !== 'reconstruccion_lead') return res.status(200).json({ ok: true, etapa })
 
   if (!datos.nombre || !datos.telefono) {
     return res.status(400).json({ ok: false, error: 'Faltan nombre o telefono' })

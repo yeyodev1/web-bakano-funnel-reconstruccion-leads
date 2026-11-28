@@ -8,7 +8,6 @@ import CasosSection from '@/components/reconstruccion/CasosSection.vue'
 import CupoModal from '@/components/reconstruccion/CupoModal.vue'
 import SalidaModal from '@/components/reconstruccion/SalidaModal.vue'
 import ScrollCue from '@/components/reconstruccion/ScrollCue.vue'
-import { trackStage } from '@/utils/ghl'
 import { captureFbParams } from '@/utils/fbclid'
 import { REEL_CHISME, planes } from '@/data/reconstruccion'
 import logo from '@/assets/logos/bakano-light.png'
@@ -44,7 +43,6 @@ onMounted(() => {
   // Tema oscuro a nivel documento: scrollbars nativas oscuras y sin flash blanco al overscroll.
   document.documentElement.classList.add('theme-dark')
   captureFbParams()
-  trackStage('reconstruccion_view', {})
   window.addEventListener('scroll', alScroll, { passive: true })
 })
 
