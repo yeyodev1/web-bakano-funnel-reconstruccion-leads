@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { cancelar, leer, programar } from './_seguimiento.js'
+import * as correos from './_correos.js'
 
 /**
  * Punto único de entrada de los leads de la landing.
@@ -182,6 +184,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   ]) {
     datos[k] = str(b[k])
   }
+  datos.email = datos.email.toLowerCase()
+  // Token de la secuencia de correos que el navegador ya tiene (ver api/_seguimiento.ts).
+  const previos = leer(b.seguimiento)
 
   // Abandonó el formulario a medias: se guarda como contacto para recuperarlo por WhatsApp,
   // pero no es una conversión, así que no va a CAPI.
@@ -193,21 +198,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // El workflow de GHL descarta todo lo que no sea `reconstruccion_lead` antes de crear el
     // contacto. Entra como lead con `interes: parcial`: crea contacto y nota, y la rama
     // "¿Qué le interesa?" lo manda a FINAL sin abrir oportunidad. Lo que eligió va en la nota.
-    const ok = await enviarAGhl({
-      ...datos,
-      etapa: 'reconstruccion_lead',
-      event_id,
-      interes: 'parcial',
-      tags: tags.join(','),
-      full_name: `${datos.nombre} ${datos.apellido}`.trim(),
-      notas: nota(
-        datos,
-        tags,
+    const [ok, seguimiento] = await Promise.all([
+      enviarAGhl({
+        ...datos,
+        etapa: 'reconstruccion_lead',
         event_id,
-        '⚠️ Lead PARCIAL — dejó datos pero no envió el formulario',
-      ),
-    })
-    return res.status(ok ? 200 : 502).json({ ok, etapa, tags })
+        interes: 'parcial',
+        tags: tags.join(','),
+        full_name: `${datos.nombre} ${datos.apellido}`.trim(),
+        notas: nota(
+          datos,
+          tags,
+          event_id,
+          '⚠️ Lead PARCIAL — dejó datos pero no envió el formulario',
+        ),
+      }),
+      // Si el navegador ya trae una secuencia, no se programa otra.
+      previos.length
+        ? Promise.resolve('')
+        : programar({
+            para: datos.email,
+            sitio: correos.SITIO,
+            secuencia: 'web-parcial',
+            correos: correos.parcial(datos),
+            tags: { funnel: 'web' },
+          }),
+    ])
+    return res.status(ok ? 200 : 502).json({ ok, etapa, tags, seguimiento })
   }
 
   // Las visitas NO van a GHL: el trigger de webhook es premium y cobra por ejecución, y el
@@ -224,7 +241,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     .trim()
   const ua = String(req.headers['user-agent'] ?? '')
 
-  const [ghlOk, capiOk] = await Promise.all([
+  // Separó el cupo: los correos de "no terminaste" ya sobran.
+  await cancelar(previos)
+  const interes = datos.interes
+
+  const [ghlOk, capiOk, seguimiento] = await Promise.all([
     enviarAGhl({
       etapa,
       event_id,
@@ -234,8 +255,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       notas: nota(datos, tags, event_id),
     }),
     enviarACapi(datos, datos.interes === 'ayudar' ? 'Contact' : 'Lead', event_id, ip, ua),
+    correos.tieneSecuencia(interes)
+      ? programar({
+          para: datos.email,
+          sitio: correos.SITIO,
+          secuencia: `web-${interes}`,
+          correos: correos.lead(datos, interes),
+          tags: { funnel: 'web', interes },
+        })
+      : Promise.resolve(''),
   ])
 
   // El lead sólo se da por bueno si GHL lo recibió; CAPI es atribución, no captura.
-  return res.status(ghlOk ? 200 : 502).json({ ok: ghlOk, capi: capiOk, tags, event_id })
+  return res
+    .status(ghlOk ? 200 : 502)
+    .json({ ok: ghlOk, capi: capiOk, tags, event_id, seguimiento })
 }

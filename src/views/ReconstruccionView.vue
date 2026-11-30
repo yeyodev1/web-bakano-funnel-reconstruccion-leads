@@ -43,6 +43,9 @@ onMounted(() => {
   document.documentElement.classList.add('theme-dark')
   captureFbParams()
   window.addEventListener('scroll', alScroll, { passive: true })
+  // Los correos de seguimiento traen ?cupo=tienda|web para volver directo al formulario.
+  const cupo = new URLSearchParams(location.search).get('cupo')
+  if (cupo) abrir(cupo === 'web' ? 'web' : 'tienda')
 })
 
 onBeforeUnmount(() => {

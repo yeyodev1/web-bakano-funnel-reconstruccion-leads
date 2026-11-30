@@ -130,3 +130,18 @@ El **access token de CAPI es secreto de servidor**: nunca en el bundle de Vite n
 ### Notas de Vite
 
 `server.allowedHosts` trae un host de ngrok fijo — agrega el tuyo ahí para probar por túnel.
+
+### Correos de seguimiento (Resend)
+
+`api/_seguimiento.ts` (motor, idéntico en automatizaciones y web: si cambias uno, copia el otro)
+y `api/_correos.ts` (el contenido de este funnel). Salen de `hola@bakano.ec`, las respuestas le
+llegan a dquimi@bakano.ec. `RESEND_API_KEY` en Vercel es la misma key de Metrics.
+
+- Lead completo: confirmación al instante + día 1, 3 y 6 a las 9:00 (Ecuador). Parcial con correo:
+  +1 h y día 1, sin WhatsApp. Automatizaciones nurture: solo la confirmación.
+- Sin base de datos: los ids viajan en un token firmado. El navegador lo guarda (`bk_seguimiento`)
+  y lo devuelve: al terminar el formulario se cancelan los de parcial; al agendar, los de lead.
+  Cada correo trae un link de baja (`/api/baja`) que cancela los que faltan.
+- Medición: tags de Resend `funnel`, `secuencia`, `correo`; links con
+  `utm_source=email&utm_medium=seguimiento&utm_campaign=<secuencia>&utm_content=<correo>`; los
+  WhatsApp llevan `Ref: email-<correo>` al final del mensaje. Resend mide clics (no aperturas).

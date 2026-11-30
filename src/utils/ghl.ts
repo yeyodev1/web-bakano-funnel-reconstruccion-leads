@@ -14,8 +14,29 @@ export function generateEventId(prefix = 'evt'): string {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2)}`
 }
 
+/**
+ * Token de la secuencia de correos de seguimiento que programó el servidor. Se devuelve en cada
+ * envío para que el servidor cancele lo que ya no aplica (separó el cupo).
+ */
+const CLAVE_SEGUIMIENTO = 'bk_seguimiento'
+const leerSeguimiento = () => {
+  try {
+    return sessionStorage.getItem(CLAVE_SEGUIMIENTO) ?? ''
+  } catch {
+    return ''
+  }
+}
+function guardarSeguimiento(j: { seguimiento?: string }) {
+  try {
+    if (j.seguimiento) sessionStorage.setItem(CLAVE_SEGUIMIENTO, j.seguimiento)
+  } catch {
+    // Sin sessionStorage la secuencia sigue igual; solo no se cancela antes.
+  }
+}
+
 export interface RespuestaLead {
   ok: boolean
+  seguimiento?: string
   capi?: boolean
   tags?: string[]
   event_id?: string
@@ -40,6 +61,7 @@ export async function trackStage(
         etapa,
         event_id,
         origen_url: window.location.href,
+        seguimiento: leerSeguimiento(),
         ...data,
       }),
     })
@@ -49,7 +71,9 @@ export async function trackStage(
       return { ok: false }
     }
 
-    return (await r.json()) as RespuestaLead
+    const j = (await r.json()) as RespuestaLead
+    guardarSeguimiento(j)
+    return j
   } catch (e) {
     // Un lead que falla sí tiene que enterarse el usuario; una vista, no.
     if (esLead) throw e
@@ -73,9 +97,13 @@ export function guardarParcial(data: Record<string, string>): void {
         etapa: 'reconstruccion_parcial',
         event_id: generateEventId('parcial'),
         origen_url: window.location.href,
+        seguimiento: leerSeguimiento(),
         ...data,
       }),
-    }).catch(() => {})
+    })
+      .then((r) => r.json())
+      .then(guardarSeguimiento)
+      .catch(() => {})
   } catch {
     // El tracking nunca rompe la UX.
   }
