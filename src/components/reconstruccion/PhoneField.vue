@@ -49,7 +49,7 @@ function cambiarPais(p: Pais) {
         type="tel"
         inputmode="tel"
         autocomplete="tel-national"
-        placeholder="098 493 4039"
+        placeholder="099 999 9999"
         :value="formateado"
         @input="onInput"
         @blur="tocado = true"

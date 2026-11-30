@@ -353,7 +353,7 @@ onMounted(captureFbParams)
             <input
               v-model="contact.telefono"
               type="tel"
-              placeholder="98 493 4039"
+              placeholder="99 999 9999"
               autocomplete="tel-national"
               class="calificar-phone-input"
             />

@@ -21,8 +21,8 @@ export interface Plan {
 }
 
 /** Lo que dicen los anuncios de diciembre 2026 (contenido/anuncios-diciembre). No inflarlo. */
-/** WhatsApp de ventas de Bakano (el mismo del header y footer del sitio). */
-export const WHATSAPP = '593984934039'
+/** WhatsApp de Bakano conectado al CRM (097 862 9445), el mismo del header y footer. */
+export const WHATSAPP = '593978629445'
 
 export const OFERTA = {
   cupos: 10,

@@ -44,7 +44,7 @@ const scrollToSection = async (sectionId: string) => {
 }
 
 const openWhatsApp = () => {
-  window.open('https://wa.me/593984934039', '_blank', 'noopener,noreferrer')
+  window.open('https://wa.me/593978629445', '_blank', 'noopener,noreferrer')
   closeMenu()
 }
 
