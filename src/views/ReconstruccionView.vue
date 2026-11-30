@@ -9,7 +9,7 @@ import CupoModal from '@/components/reconstruccion/CupoModal.vue'
 import SalidaModal from '@/components/reconstruccion/SalidaModal.vue'
 import ScrollCue from '@/components/reconstruccion/ScrollCue.vue'
 import { captureFbParams } from '@/utils/fbclid'
-import { planes, OFERTA, WHATSAPP } from '@/data/reconstruccion'
+import { planes, OFERTA } from '@/data/reconstruccion'
 import logo from '@/assets/logos/bakano-light.png'
 
 const modalAbierto = ref(false)
@@ -27,9 +27,6 @@ const alScroll = () => (barra.value = window.scrollY > window.innerHeight * 0.8)
 /** Lo que se ahorra la tienda de Navidad frente al precio normal más alto ($4,000). */
 const ahorro = (4000 - 500).toLocaleString('en-US')
 
-const urlWhatsapp = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-  'Hola, vi el anuncio y quiero mi tienda de Navidad de $500',
-)}`
 
 const confianza = [
   {
@@ -79,9 +76,6 @@ onBeforeUnmount(() => {
             <button class="rc__cta" @click="abrir('tienda')">
               Separar mi cupo <i class="fa-solid fa-arrow-right"></i>
             </button>
-            <a class="rc__sec" :href="urlWhatsapp" target="_blank" rel="noopener">
-              <i class="fa-brands fa-whatsapp"></i> Prefiero escribir por WhatsApp
-            </a>
           </div>
         </div>
 
@@ -147,9 +141,6 @@ onBeforeUnmount(() => {
           Separar mi cupo <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
-      <a class="rc__chisme" :href="urlWhatsapp" target="_blank" rel="noopener">
-        ¿Tienes dudas? Escríbenos por WhatsApp <i class="fa-brands fa-whatsapp"></i>
-      </a>
     </section>
 
     <footer class="rc__footer">
@@ -300,25 +291,6 @@ onBeforeUnmount(() => {
     }
   }
 
-  &__sec {
-    display: inline-flex;
-    text-decoration: none;
-    align-items: center;
-    justify-content: center;
-    gap: 0.7rem;
-    padding: 0.95rem 1.4rem;
-    border: 1px solid rgba(#fff, 0.14);
-    border-radius: 999px;
-    background: rgba(#fff, 0.04);
-    color: $BAKANO-LIGHT;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.9rem;
-    cursor: pointer;
-
-    &:hover {
-      border-color: rgba($BAKANO-PINK, 0.6);
-    }
-  }
 
   // Tarjeta de precios del hero: el dato que el usuario vino a buscar, a la vista.
   &__ticket {
@@ -564,20 +536,6 @@ onBeforeUnmount(() => {
     }
   }
 
-  &__chisme {
-    margin-top: 1.75rem;
-    color: rgba($BAKANO-LIGHT, 0.55);
-    font-size: 0.88rem;
-    text-align: center;
-    text-decoration: none;
-    i {
-      margin-left: 0.3rem;
-      color: $BAKANO-PINK;
-    }
-    &:hover {
-      color: $BAKANO-LIGHT;
-    }
-  }
 
   &__barra {
     position: fixed;
